@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Authenticator Support Matrix — WebAuthn / Passkeys</title>
+  <meta name="description" content="A live, filterable reference matrix of WebAuthn platform and roaming authenticators versus supported features: cross-device sync, discoverable credentials, largeBlob, PRF, credProtect, conditional mediation, hybrid transport, and enterprise attestation." />
+  <style>
+    :root {
+      --bg: #f6f8f5;
+      --panel: #ffffff;
+      --ink: #1f2a24;
+      --ink-soft: #52605a;
+      --line: #dfe6e0;
+      --line-strong: #c7d2c9;
+      --accent: #2f7d5b;
+      --accent-soft: #e5f2ea;
+      --accent-ink: #1c5540;
+      --focus: #2f7d5b;
+      --yes: #1f8a54;
+      --yes-bg: #e4f4ea;
+      --no: #b23b3b;
+      --no-bg: #f7e7e6;
+      --partial: #b8791f;
+      --partial-bg: #fbf0dd;
+      --unknown: #6a6f78;
+      --unknown-bg: #eceef1;
+      --shadow: 0 1px 2px rgba(31, 42, 36, .06), 0 6px 20px rgba(31, 42, 36, .05);
+      --radius: 12px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #131714;
+        --panel: #1b211d;
+        --ink: #e8efe9;
+        --ink-soft: #a7b3ac;
+        --line: #2b332d;
+        --line-strong: #3a443c;
+        --accent: #57b487;
+        --accent-soft: #223129;
+        --accent-ink: #9fe0bf;
+        --focus: #6fce9e;
+        --yes: #58c48a;
+        --yes-bg: #1d3327;
+        --no: #e58a86;
+        --no-bg: #3a2422;
+        --partial: #e3b25f;
+        --partial-bg: #382c17;
+        --unknown: #9aa3ad;
+        --unknown-bg: #262b2e;
+        --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 26px rgba(0,0,0,.35);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      padding: 0 0 4rem;
+    }
+    a { color: var(--accent-ink); text-underline-offset: 2px; }
+    a:hover { text-decoration: underline; }
+
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 1.1rem; }
+
+    header.site {
+      background: linear-gradient(180deg, var(--accent-soft), transparent);
+      border-bottom: 1px solid var(--line);
+      padding: 2.2rem 0 1.6rem;
+      margin-bottom: 1.4rem;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: .74rem;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+      border: 1px solid var(--line-strong);
+      padding: .25rem .6rem;
+      border-radius: 999px;
+      margin-bottom: .8rem;
+    }
+    h1 { font-size: clamp(1.5rem, 3.4vw, 2.15rem); line-height: 1.15; margin: 0 0 .5rem; letter-spacing: -.01em; }
+    .lede { max-width: 66ch; color: var(--ink-soft); margin: 0 0 .5rem; }
+    .lede a { font-weight: 600; }
+
+    /* Controls */
+    .controls {
+      display: grid;
+      gap: .8rem;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.1rem;
+    }
+    @media (min-width: 720px) {
+      .controls { grid-template-columns: 2fr 1fr 1fr; align-items: end; }
+    }
+    .field { display: grid; gap: .3rem; }
+    .field label { font-size: .78rem; font-weight: 700; color: var(--ink-soft); letter-spacing: .02em; }
+    input[type="search"], select {
+      font: inherit;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      padding: .55rem .65rem;
+      width: 100%;
+    }
+    input[type="search"]:focus-visible, select:focus-visible, button:focus-visible, th button:focus-visible, .cell-note:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: space-between; margin-bottom: .7rem; }
+    .count { font-size: .85rem; color: var(--ink-soft); }
+    .btn-reset {
+      font: inherit; font-size: .82rem; font-weight: 600;
+      color: var(--accent-ink); background: var(--accent-soft);
+      border: 1px solid var(--line-strong); border-radius: 8px;
+      padding: .4rem .7rem; cursor: pointer;
+    }
+    .btn-reset:hover { border-color: var(--accent); }
+
+    /* Legend */
+    .legend { display: flex; flex-wrap: wrap; gap: .5rem .9rem; font-size: .82rem; color: var(--ink-soft); margin-bottom: 1rem; align-items: center; }
+    .legend .lg { display: inline-flex; align-items: center; gap: .35rem; }
+    .sym {
+      display: inline-grid; place-items: center;
+      width: 1.35rem; height: 1.35rem; border-radius: 6px;
+      font-weight: 800; font-size: .8rem; line-height: 1;
+    }
+    .sym.yes { color: var(--yes); background: var(--yes-bg); }
+    .sym.no { color: var(--no); background: var(--no-bg); }
+    .sym.partial { color: var(--partial); background: var(--partial-bg); }
+    .sym.unknown { color: var(--unknown); background: var(--unknown-bg); }
+
+    /* Table */
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      -webkit-overflow-scrolling: touch;
+    }
+    table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 860px; }
+    caption { text-align: left; padding: .8rem 1rem 0; color: var(--ink-soft); font-size: .82rem; }
+    th, td { text-align: left; padding: .6rem .7rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    thead th {
+      position: sticky; top: 0; z-index: 3;
+      background: var(--panel);
+      border-bottom: 2px solid var(--line-strong);
+      font-size: .8rem;
+      white-space: nowrap;
+    }
+    thead th.feature-col { white-space: normal; min-width: 92px; }
+    th button.colhead {
+      font: inherit; font-weight: 700; color: var(--ink);
+      background: none; border: 0; padding: 0; margin: 0;
+      cursor: pointer; text-align: left; display: inline-flex; gap: .25rem; align-items: center;
+    }
+    th button.colhead .hint { color: var(--accent); font-weight: 800; }
+    th button.colhead:hover { color: var(--accent-ink); }
+
+    /* First column sticky (authenticator name) */
+    th.rowhead-cell, td.rowhead {
+      position: sticky; left: 0; z-index: 2;
+      background: var(--panel);
+      border-right: 1px solid var(--line-strong);
+      min-width: 210px;
+    }
+    thead th.rowhead-cell { z-index: 4; }
+    tbody tr:hover td { background: var(--accent-soft); }
+    tbody tr:hover td.rowhead { background: var(--accent-soft); }
+
+    .auth-name { font-weight: 700; }
+    .auth-meta { font-size: .76rem; color: var(--ink-soft); margin-top: .15rem; }
+    .type-pill {
+      display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+      padding: .1rem .45rem; border-radius: 999px; border: 1px solid var(--line-strong); margin-top: .3rem;
+    }
+    .type-pill.platform { color: var(--accent-ink); background: var(--accent-soft); }
+    .type-pill.roaming { color: var(--partial); background: var(--partial-bg); }
+
+    /* Cells */
+    td.cell { text-align: center; }
+    .cell-note {
+      appearance: none; font: inherit; cursor: help;
+      background: none; border: 0; padding: .1rem; margin: 0;
+      display: inline-grid; place-items: center; gap: .15rem;
+      position: relative; border-radius: 8px;
+    }
+    .cell-note[data-hasnote="true"]::after {
+      content: ""; position: absolute; top: 2px; right: 2px;
+      width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+    }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+
+    /* Description panel (feature detail) */
+    .detail {
+      background: var(--accent-soft);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      padding: .9rem 1rem;
+      margin-bottom: 1rem;
+    }
+    .detail[hidden] { display: none; }
+    .detail h2 { margin: 0 0 .25rem; font-size: 1rem; }
+    .detail p { margin: 0; color: var(--ink-soft); font-size: .92rem; }
+    .detail .close {
+      float: right; font: inherit; font-weight: 700; cursor: pointer;
+      background: none; border: 1px solid var(--line-strong); border-radius: 8px;
+      color: var(--accent-ink); padding: .1rem .5rem;
+    }
+
+    /* Notes tooltip via <details> for accessibility */
+    .cellwrap { position: relative; display: inline-block; }
+    .tip {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      bottom: calc(100% + 8px); z-index: 20;
+      width: max-content; max-width: 240px;
+      background: var(--ink); color: var(--bg);
+      font-size: .78rem; line-height: 1.4; text-align: left;
+      padding: .5rem .6rem; border-radius: 8px;
+      box-shadow: var(--shadow);
+      opacity: 0; pointer-events: none; transition: opacity .12s ease;
+    }
+    .tip::after {
+      content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+      border: 6px solid transparent; border-top-color: var(--ink);
+    }
+    .cell-note[data-hasnote="true"]:hover + .tip,
+    .cell-note[data-hasnote="true"]:focus-visible + .tip { opacity: 1; }
+
+    .empty { padding: 2rem 1rem; text-align: center; color: var(--ink-soft); }
+
+    footer.site {
+      max-width: 1180px; margin: 2.5rem auto 0; padding: 1.4rem 1.1rem 0;
+      border-top: 1px solid var(--line); color: var(--ink-soft); font-size: .86rem;
+    }
+    footer.site a { font-weight: 600; }
+    .links { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin: .5rem 0 .8rem; }
+    .updated { font-size: .8rem; }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <span class="eyebrow">WebAuthn / Passkeys reference</span>
+      <h1>Authenticator Support Matrix</h1>
+      <p class="lede">
+        A filterable reference of platform and roaming WebAuthn authenticators — iCloud Keychain,
+        Google Password Manager, Windows Hello, password managers, YubiKeys and other security keys —
+        mapped against the features that matter when you design a passkey flow: sync, discoverable
+        credentials, <code>largeBlob</code>, <code>PRF</code>, <code>credProtect</code>, conditional
+        mediation, hybrid transport and enterprise attestation.
+      </p>
+      <p class="lede">
+        New to the platform-vs-roaming distinction? Start with the guide on
+        <a href="https://www.passkeywebauthn.com/webauthn-fido2-protocol-fundamentals/platform-vs-roaming-authenticator-trade-offs/">platform vs. roaming authenticator trade-offs</a>.
+      </p>
+    </div>
+  </header>
+
+  <main class="wrap" id="app">
+    <section class="controls" aria-label="Filter authenticators">
+      <div class="field">
+        <label for="search">Search</label>
+        <input id="search" type="search" placeholder="Search name, vendor, platform, or notes…" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="type">Type</label>
+        <select id="type">
+          <option value="">All types</option>
+          <option value="platform">Platform</option>
+          <option value="roaming">Roaming</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="platform">Platform</label>
+        <select id="platform">
+          <option value="">All platforms</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="legend" aria-hidden="false">
+      <span class="lg"><span class="sym yes" aria-hidden="true">✓</span> Supported</span>
+      <span class="lg"><span class="sym no" aria-hidden="true">✗</span> Not supported</span>
+      <span class="lg"><span class="sym partial" aria-hidden="true">~</span> Partial / conditional</span>
+      <span class="lg"><span class="sym unknown" aria-hidden="true">?</span> Unknown</span>
+      <span class="lg" style="margin-left:auto">Tip: click a feature column header for its description; hover a cell dot for notes.</span>
+    </div>
+
+    <div class="detail" id="detail" hidden aria-live="polite">
+      <button class="close" id="detailClose" type="button" aria-label="Dismiss feature description">×</button>
+      <h2 id="detailTitle"></h2>
+      <p id="detailBody"></p>
+    </div>
+
+    <div class="toolbar">
+      <span class="count" id="count" role="status" aria-live="polite"></span>
+      <button class="btn-reset" id="reset" type="button">Reset filters</button>
+    </div>
+
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Authenticator support matrix (scroll horizontally to see all features)">
+      <table id="matrix">
+        <caption id="caption"></caption>
+        <thead id="thead"></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <p class="empty" id="empty" hidden>No authenticators match your filters.</p>
+  </main>
+
+  <footer class="site">
+    <p class="links" aria-label="Related guides">
+      <a href="https://www.passkeywebauthn.com/webauthn-fido2-protocol-fundamentals/platform-vs-roaming-authenticator-trade-offs/">Platform vs. roaming trade-offs</a>
+      <a href="https://www.passkeywebauthn.com/webauthn-fido2-protocol-fundamentals/platform-vs-roaming-authenticator-trade-offs/hybrid-transport-and-cross-device-passkeys/">Hybrid transport &amp; cross-device passkeys</a>
+      <a href="https://www.passkeywebauthn.com/webauthn-fido2-protocol-fundamentals/platform-vs-roaming-authenticator-trade-offs/choosing-authenticator-attachment/">Choosing authenticator attachment</a>
+      <a href="https://www.passkeywebauthn.com/webauthn-fido2-protocol-fundamentals/discoverable-vs-server-side-credentials/">Discoverable vs. server-side credentials</a>
+      <a href="https://www.passkeywebauthn.com/frontend-ux-and-conditional-mediation/conditional-mediation-and-autofill-ui/">Conditional mediation &amp; autofill UI</a>
+      <a href="https://www.passkeywebauthn.com/frontend-ux-and-conditional-mediation/conditional-mediation-and-autofill-ui/browser-support-matrix-for-conditional-mediation/">Browser support matrix for conditional mediation</a>
+    </p>
+    <p class="updated" id="footerMeta"></p>
+    <p>
+      A community-maintained reference from
+      <a href="https://www.passkeywebauthn.com/">passkeywebauthn.com — the Passkey &amp; WebAuthn Engineering Hub</a>.
+      Feature support depends on the exact authenticator, OS and browser combination; always verify against vendor docs for production decisions.
+    </p>
+  </footer>
+
+  <script>
+    "use strict";
+
+    const SYMBOL = { yes: "✓", no: "✗", partial: "~", unknown: "?" };
+    const WORD = { yes: "Supported", no: "Not supported", partial: "Partial", unknown: "Unknown" };
+
+    const state = { data: null, search: "", type: "", platform: "" };
+
+    const $ = (id) => document.getElementById(id);
+
+    async function load() {
+      try {
+        const res = await fetch("data/authenticators.json", { cache: "no-cache" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        state.data = await res.json();
+        init();
+      } catch (err) {
+        $("app").innerHTML =
+          '<p class="empty">Could not load <code>data/authenticators.json</code>. ' +
+          "Serve this page over HTTP (for example <code>python3 -m http.server</code>) rather than opening the file directly.<br><small>" +
+          String(err).replace(/</g, "&lt;") + "</small></p>";
+      }
+    }
+
+    function init() {
+      // Populate platform filter from data
+      const platforms = new Set();
+      state.data.authenticators.forEach((a) => a.platforms.forEach((p) => platforms.add(p)));
+      const sel = $("platform");
+      [...platforms].sort((a, b) => a.localeCompare(b)).forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = p; opt.textContent = p;
+        sel.appendChild(opt);
+      });
+
+      $("search").addEventListener("input", (e) => { state.search = e.target.value.trim().toLowerCase(); render(); });
+      $("type").addEventListener("change", (e) => { state.type = e.target.value; render(); });
+      $("platform").addEventListener("change", (e) => { state.platform = e.target.value; render(); });
+      $("reset").addEventListener("click", resetFilters);
+      $("detailClose").addEventListener("click", hideDetail);
+
+      const meta = state.data.meta;
+      $("footerMeta").textContent =
+        "Schema v" + meta.schemaVersion + " · Last updated " + meta.lastUpdated + ". " + meta.sourceNote;
+      $("caption").textContent =
+        "Rows are authenticators; columns are WebAuthn features. Symbols: ✓ supported, ✗ not supported, ~ partial, ? unknown.";
+
+      buildHead();
+      render();
+    }
+
+    function resetFilters() {
+      state.search = ""; state.type = ""; state.platform = "";
+      $("search").value = ""; $("type").value = ""; $("platform").value = "";
+      hideDetail();
+      render();
+      $("search").focus();
+    }
+
+    function buildHead() {
+      const thead = $("thead");
+      const tr = document.createElement("tr");
+
+      const corner = document.createElement("th");
+      corner.scope = "col";
+      corner.className = "rowhead-cell";
+      corner.textContent = "Authenticator";
+      tr.appendChild(corner);
+
+      state.data.features.forEach((f) => {
+        const th = document.createElement("th");
+        th.scope = "col";
+        th.className = "feature-col";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "colhead";
+        btn.innerHTML = escapeHtml(f.label) + ' <span class="hint" aria-hidden="true">ⓘ</span>';
+        btn.setAttribute("aria-label", "Show description for feature: " + f.label);
+        btn.addEventListener("click", () => showDetail(f));
+        th.appendChild(btn);
+        tr.appendChild(th);
+      });
+
+      thead.innerHTML = "";
+      thead.appendChild(tr);
+    }
+
+    function showDetail(f) {
+      $("detailTitle").textContent = f.label;
+      $("detailBody").textContent = f.description;
+      const d = $("detail");
+      d.hidden = false;
+      d.scrollIntoView({ block: "nearest" });
+      $("detailClose").focus();
+    }
+    function hideDetail() { $("detail").hidden = true; }
+
+    function matches(a) {
+      if (state.type && a.type !== state.type) return false;
+      if (state.platform && !a.platforms.includes(state.platform)) return false;
+      if (state.search) {
+        const hay = [
+          a.name, a.vendor, a.type, a.firstAvailable, a.notes,
+          a.platforms.join(" "),
+          Object.values(a.features).map((v) => v.note || "").join(" ")
+        ].join(" ").toLowerCase();
+        if (!hay.includes(state.search)) return false;
+      }
+      return true;
+    }
+
+    function render() {
+      const tbody = $("tbody");
+      tbody.innerHTML = "";
+      const features = state.data.features;
+      const rows = state.data.authenticators.filter(matches);
+
+      rows.forEach((a) => {
+        const tr = document.createElement("tr");
+
+        const th = document.createElement("th");
+        th.scope = "row";
+        th.className = "rowhead";
+        th.innerHTML =
+          '<div class="auth-name">' + escapeHtml(a.name) + "</div>" +
+          '<div class="auth-meta">' + escapeHtml(a.vendor) + " · " + escapeHtml(a.firstAvailable) + "</div>" +
+          '<div class="auth-meta">' + escapeHtml(a.platforms.join(", ")) + "</div>" +
+          '<span class="type-pill ' + a.type + '">' + a.type + "</span>";
+        tr.appendChild(th);
+
+        features.forEach((f) => {
+          const cell = a.features[f.id] || { value: "unknown" };
+          const v = cell.value in SYMBOL ? cell.value : "unknown";
+          const td = document.createElement("td");
+          td.className = "cell";
+
+          const wrap = document.createElement("span");
+          wrap.className = "cellwrap";
+
+          const btn = document.createElement("span");
+          btn.className = "cell-note";
+          btn.setAttribute("role", "img");
+          btn.tabIndex = cell.note ? 0 : -1;
+          btn.dataset.hasnote = cell.note ? "true" : "false";
+          const label = f.label + ": " + WORD[v] + (cell.note ? ". Note: " + cell.note : "");
+          btn.setAttribute("aria-label", label);
+          btn.title = cell.note ? cell.note : WORD[v];
+          btn.innerHTML =
+            '<span class="sym ' + v + '" aria-hidden="true">' + SYMBOL[v] + "</span>" +
+            '<span class="sr-only">' + escapeHtml(WORD[v]) + "</span>";
+
+          wrap.appendChild(btn);
+          if (cell.note) {
+            const tip = document.createElement("span");
+            tip.className = "tip";
+            tip.setAttribute("role", "tooltip");
+            tip.textContent = cell.note;
+            wrap.appendChild(tip);
+          }
+          td.appendChild(wrap);
+          tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+      });
+
+      const total = state.data.authenticators.length;
+      $("count").textContent = rows.length + " of " + total + " authenticators shown";
+      $("empty").hidden = rows.length !== 0;
+      $("matrix").style.display = rows.length === 0 ? "none" : "";
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) =>
+        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    load();
+  </script>
+</body>
+</html>

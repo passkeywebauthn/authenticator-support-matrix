@@ -1,0 +1,130 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://www.passkeywebauthn.com/schemas/authenticators.schema.json",
+  "title": "Authenticator Support Matrix",
+  "description": "Schema for the community-maintained WebAuthn authenticator support matrix dataset.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["meta", "features", "authenticators"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "lastUpdated", "sourceNote"],
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "description": "Semantic version of the dataset schema.",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "lastUpdated": {
+          "type": "string",
+          "description": "ISO 8601 date (YYYY-MM-DD) the dataset was last revised.",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "sourceNote": {
+          "type": "string",
+          "description": "Human-readable note about data sourcing and caveats.",
+          "minLength": 1
+        }
+      }
+    },
+    "features": {
+      "type": "array",
+      "description": "Canonical list of feature columns. Every per-authenticator feature key must reference an id defined here.",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "description"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable machine identifier for the feature.",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9]*$"
+          },
+          "label": {
+            "type": "string",
+            "description": "Short human-readable column header.",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "description": "One or two sentence explanation of the feature.",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "authenticators": {
+      "type": "array",
+      "description": "List of authenticator entries (rows).",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "vendor", "type", "platforms", "firstAvailable", "notes", "features"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable machine identifier for the authenticator.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name of the authenticator.",
+            "minLength": 1
+          },
+          "vendor": {
+            "type": "string",
+            "description": "Organization that produces the authenticator.",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "description": "Authenticator attachment class.",
+            "enum": ["platform", "roaming"]
+          },
+          "platforms": {
+            "type": "array",
+            "description": "Operating systems, transports, or form factors the authenticator is available on.",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "firstAvailable": {
+            "type": "string",
+            "description": "Approximate first-availability date or version, as free text.",
+            "minLength": 1
+          },
+          "notes": {
+            "type": "string",
+            "description": "Free-text summary of the authenticator.",
+            "minLength": 1
+          },
+          "features": {
+            "type": "object",
+            "description": "Map of feature id to support entry. Keys must exist in the top-level features list.",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value"],
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "description": "Support level for this feature.",
+                  "enum": ["yes", "no", "partial", "unknown"]
+                },
+                "note": {
+                  "type": "string",
+                  "description": "Optional per-cell clarification.",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

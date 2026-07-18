@@ -1,0 +1,36 @@
+{
+  "name": "authenticator-support-matrix",
+  "version": "0.1.0",
+  "description": "A live, filterable reference matrix of WebAuthn platform and roaming authenticators versus supported features (cross-device sync, discoverable credentials, largeBlob, PRF, credProtect, conditional mediation, hybrid transport, enterprise attestation). Community-maintainable JSON data plus a self-contained static viewer.",
+  "type": "module",
+  "private": false,
+  "license": "MIT",
+  "author": "passkeywebauthn",
+  "homepage": "https://www.passkeywebauthn.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/passkeywebauthn/authenticator-support-matrix.git"
+  },
+  "bugs": {
+    "url": "https://github.com/passkeywebauthn/authenticator-support-matrix/issues"
+  },
+  "keywords": [
+    "webauthn",
+    "passkeys",
+    "fido2",
+    "authenticators",
+    "compatibility",
+    "support-matrix",
+    "reference",
+    "largeblob",
+    "prf",
+    "discoverable-credentials"
+  ],
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "serve": "npx --yes http-server -p 8080 -c-1 ."
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

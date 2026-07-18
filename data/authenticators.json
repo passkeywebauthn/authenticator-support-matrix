@@ -1,0 +1,296 @@
+{
+  "meta": {
+    "schemaVersion": "1.0.0",
+    "lastUpdated": "2026-07-18",
+    "sourceNote": "Community-maintained. Values reflect widely documented behavior of shipping authenticators and their supporting OS/browser stack as of mid-2026. WebAuthn feature availability often depends on the combination of authenticator, operating system, and browser; consult the linked guides and vendor docs for the exact matrix that applies to your deployment. Corrections welcome via pull request."
+  },
+  "features": [
+    {
+      "id": "crossDeviceSync",
+      "label": "Cross-device sync",
+      "description": "Credentials (passkeys) are backed up and synchronized across a user's devices through a cloud account, so losing one device does not lose the credential."
+    },
+    {
+      "id": "discoverableCredentials",
+      "label": "Discoverable credentials",
+      "description": "Stores resident / discoverable credentials so the authenticator can present accounts without the relying party first supplying an allowlist — the basis for usernameless and autofill flows."
+    },
+    {
+      "id": "userVerification",
+      "label": "User verification",
+      "description": "Can verify the user locally (biometric, PIN, or device unlock) so assertions carry the UV flag, not merely user presence."
+    },
+    {
+      "id": "largeBlob",
+      "label": "largeBlob extension",
+      "description": "Supports the largeBlob extension, letting a relying party store and retrieve a small opaque blob (for example a certificate or token) alongside a credential."
+    },
+    {
+      "id": "prf",
+      "label": "PRF extension",
+      "description": "Supports the prf extension (built on FIDO2 hmac-secret), letting a relying party derive stable per-credential symmetric keys — commonly used to wrap end-to-end encryption keys."
+    },
+    {
+      "id": "credProtect",
+      "label": "credProtect",
+      "description": "Supports the CTAP2 credProtect extension, which sets a protection policy governing when a discoverable credential may be used without prior user verification."
+    },
+    {
+      "id": "conditionalMediation",
+      "label": "Conditional mediation (autofill)",
+      "description": "Participates in conditional-mediation flows, surfacing available passkeys inline in the browser's autofill UI rather than in a modal prompt."
+    },
+    {
+      "id": "hybridTransport",
+      "label": "Hybrid transport",
+      "description": "Can act over the hybrid (caBLE) transport, letting a phone authenticate a sign-in on a nearby computer via QR code and Bluetooth proximity."
+    },
+    {
+      "id": "enterpriseAttestation",
+      "label": "Enterprise attestation",
+      "description": "Supports enterprise attestation, allowing managed deployments to receive a uniquely identifying attestation tying a credential to a specific device."
+    }
+  ],
+  "authenticators": [
+    {
+      "id": "apple-icloud-keychain",
+      "name": "Apple iCloud Keychain",
+      "vendor": "Apple",
+      "type": "platform",
+      "platforms": ["iOS", "iPadOS", "macOS", "visionOS"],
+      "firstAvailable": "iOS 16 / macOS Ventura (2022)",
+      "notes": "Apple's built-in passkey provider. Passkeys sync end-to-end encrypted across the user's Apple devices and can authenticate other devices over hybrid transport.",
+      "features": {
+        "crossDeviceSync": { "value": "yes" },
+        "discoverableCredentials": { "value": "yes" },
+        "userVerification": { "value": "yes", "note": "Face ID, Touch ID, or device passcode." },
+        "largeBlob": { "value": "yes", "note": "Supported since iOS 17 / macOS Sonoma." },
+        "prf": { "value": "yes", "note": "Supported since iOS 18 / macOS Sequoia in Safari and WebKit." },
+        "credProtect": { "value": "no", "note": "Not surfaced; policy is managed internally by the platform." },
+        "conditionalMediation": { "value": "yes" },
+        "hybridTransport": { "value": "yes", "note": "An iPhone/iPad can authenticate sign-ins on nearby devices via QR + Bluetooth." },
+        "enterpriseAttestation": { "value": "no" }
+      }
+    },
+    {
+      "id": "google-password-manager",
+      "name": "Google Password Manager",
+      "vendor": "Google",
+      "type": "platform",
+      "platforms": ["Android", "ChromeOS", "Windows", "macOS", "Linux"],
+      "firstAvailable": "Android 9+ via Chrome/Play Services (2022)",
+      "notes": "Google's built-in passkey provider on Android and in Chrome. Passkeys sync to the Google account; on desktop Chrome they are stored in the same synced store.",
+      "features": {
+        "crossDeviceSync": { "value": "yes" },
+        "discoverableCredentials": { "value": "yes" },
+        "userVerification": { "value": "yes", "note": "Fingerprint, face, or screen lock." },
+        "largeBlob": { "value": "no" },
+        "prf": { "value": "yes", "note": "Supported in Chrome with Google Password Manager passkeys." },
+        "credProtect": { "value": "partial", "note": "credProtect policy applied internally; not fully controllable by relying parties." },
+        "conditionalMediation": { "value": "yes" },
+        "hybridTransport": { "value": "yes", "note": "An Android phone can authenticate nearby devices via QR + Bluetooth." },
+        "enterpriseAttestation": { "value": "no" }
+      }
+    },
+    {
+      "id": "windows-hello",
+      "name": "Windows Hello",
+      "vendor": "Microsoft",
+      "type": "platform",
+      "platforms": ["Windows"],
+      "firstAvailable": "Windows 10 1903 (2019)",
+      "notes": "Built-in platform authenticator backed by the TPM. Historically device-bound (non-synced); Microsoft has been rolling out synced passkeys tied to a Microsoft account more recently.",
+      "features": {
+        "crossDeviceSync": { "value": "no", "note": "Classic Windows Hello passkeys are device-bound; synced passkeys are a newer, separately rolling-out capability." },
+        "discoverableCredentials": { "value": "yes" },
+        "userVerification": { "value": "yes", "note": "Face, fingerprint, or PIN." },
+        "largeBlob": { "value": "no" },
+        "prf": { "value": "partial", "note": "Available on recent Windows 11 builds with supporting browsers; coverage is uneven." },
+        "credProtect": { "value": "no" },
+        "conditionalMediation": { "value": "partial", "note": "Depends on the browser (Edge/Chrome) and OS build." },
+        "hybridTransport": { "value": "yes", "note": "Windows can initiate hybrid to use a phone as the authenticator." },
+        "enterpriseAttestation": { "value": "no" }
+      }
+    },
+    {
+      "id": "samsung-pass",
+      "name": "Samsung Pass",
+      "vendor": "Samsung",
+      "type": "platform",
+      "platforms": ["Android"],
+      "firstAvailable": "One UI 5 / 2023 (passkey support)",
+      "notes": "Samsung's credential provider on Galaxy devices, backed by the Samsung Knox vault. Can act as the system passkey provider in place of Google Password Manager.",
+      "features": {
+        "crossDeviceSync": { "value": "yes", "note": "Syncs across Galaxy devices via the Samsung account." },
+        "discoverableCredentials": { "value": "yes" },
+        "userVerification": { "value": "yes", "note": "Biometric or device unlock, protected by Knox." },
+        "largeBlob": { "value": "unknown" },
+        "prf": { "value": "unknown", "note": "Not clearly documented; behavior may vary by One UI version." },
+        "credProtect": { "value": "partial" },
+        "conditionalMediation": { "value": "yes", "note": "Via the Android Credential Manager." },
+        "hybridTransport": { "value": "yes" },
+        "enterpriseAttestation": { "value": "no" }
+      }
+    },
+    {
+      "id": "onepassword",
+      "name": "1Password",
+      "vendor": "AgileBits",
+      "type": "platform",
+      "platforms": ["iOS", "Android", "Windows", "macOS", "Linux", "Browser extension"],
+      "firstAvailable": "2023 (passkey support)",
+      "notes": "Third-party credential provider that stores passkeys in the encrypted 1Password vault and integrates via the OS credential provider APIs and a browser extension. Cross-platform by design.",
+      "features": {
+        "crossDeviceSync": { "value": "yes", "note": "Passkeys sync through the end-to-end encrypted 1Password account across all platforms." },
+        "discoverableCredentials": { "value": "yes" },
+        "userVerification": { "value": "yes", "note": "Vault unlock (biometric or account password)." },
+        "largeBlob": { "value": "no" },
+        "prf": { "value": "yes", "note": "PRF supported to enable relying-party key derivation." },
+        "credProtect": { "value": "no" },
+        "conditionalMediation": { "value": "yes" },
+        "hybridTransport": { "value": "no", "note": "Uses OS credential-provider integration rather than the hybrid QR/Bluetooth transport." },
+        "enterpriseAttestation": { "value": "no" }
+      }
+    },
+    {
+      "id": "bitwarden",
+      "name": "Bitwarden",
+      "vendor": "Bitwarden",
+      "type": "platform",
+      "platforms": ["iOS", "Android", "Windows", "macOS", "Linux", "Browser extension"],
+      "firstAvailable": "2023 (passkey support)",
+      "notes": "Open-source credential provider that stores passkeys in the encrypted vault, available through browser extensions and mobile credential-provider integration.",
+      "features": {
+        "crossDeviceSync": { "value": "yes", "note": "Passkeys sync through the end-to-end encrypted Bitwarden vault." },
+        "discoverableCredentials": { "value": "yes" },
+        "userVerification": { "value": "yes", "note": "Vault unlock (biometric or master password)." },
+        "largeBlob": { "value": "no" },
+        "prf": { "value": "yes", "note": "PRF supported for relying-party key derivation." },
+        "credProtect": { "value": "no" },
+        "conditionalMediation": { "value": "yes" },
+        "hybridTransport": { "value": "no" },
+        "enterpriseAttestation": { "value": "no" }
+      }
+    },
+    {
+      "id": "dashlane",
+      "name": "Dashlane",
+      "vendor": "Dashlane",
+      "type": "platform",
+      "platforms": ["iOS", "Android", "Windows", "macOS", "Browser extension"],
+      "firstAvailable": "2022 (passkey support)",
+      "notes": "Password-manager credential provider storing passkeys in the encrypted Dashlane vault, integrating via browser extension and mobile credential-provider APIs.",
+      "features": {
+        "crossDeviceSync": { "value": "yes", "note": "Passkeys sync through the encrypted Dashlane account." },
+        "discoverableCredentials": { "value": "yes" },
+        "userVerification": { "value": "yes" },
+        "largeBlob": { "value": "no" },
+        "prf": { "value": "partial", "note": "Rolling out; availability depends on client version." },
+        "credProtect": { "value": "no" },
+        "conditionalMediation": { "value": "yes" },
+        "hybridTransport": { "value": "no" },
+        "enterpriseAttestation": { "value": "no" }
+      }
+    },
+    {
+      "id": "yubikey-5",
+      "name": "YubiKey 5 Series",
+      "vendor": "Yubico",
+      "type": "roaming",
+      "platforms": ["USB-A", "USB-C", "NFC", "Lightning"],
+      "firstAvailable": "2018 (FIDO2/CTAP2)",
+      "notes": "Flagship hardware security key. Credentials are hardware-bound and never leave the device, so there is no sync. Broad WebAuthn extension support in recent firmware (5.5+).",
+      "features": {
+        "crossDeviceSync": { "value": "no", "note": "Hardware-bound credentials; by design they cannot be exported or synced." },
+        "discoverableCredentials": { "value": "yes", "note": "Supports resident/discoverable credentials (limited slot count depending on firmware)." },
+        "userVerification": { "value": "yes", "note": "Via FIDO2 PIN; biometric UV requires the Bio series." },
+        "largeBlob": { "value": "yes", "note": "Supported on firmware 5.5 and later." },
+        "prf": { "value": "yes", "note": "Backed by the CTAP2 hmac-secret extension." },
+        "credProtect": { "value": "yes" },
+        "conditionalMediation": { "value": "no", "note": "Roaming keys are generally not surfaced in autofill; users invoke them from the modal prompt." },
+        "hybridTransport": { "value": "no", "note": "Connects over USB/NFC/Lightning rather than the hybrid transport." },
+        "enterpriseAttestation": { "value": "yes", "note": "Supported for managed enrollments." }
+      }
+    },
+    {
+      "id": "yubikey-bio",
+      "name": "YubiKey Bio Series",
+      "vendor": "Yubico",
+      "type": "roaming",
+      "platforms": ["USB-A", "USB-C"],
+      "firstAvailable": "2021 (FIDO Edition)",
+      "notes": "Hardware key with an on-device fingerprint sensor for biometric user verification. Otherwise shares the FIDO2 feature set of the YubiKey 5 line.",
+      "features": {
+        "crossDeviceSync": { "value": "no", "note": "Hardware-bound credentials; no sync." },
+        "discoverableCredentials": { "value": "yes" },
+        "userVerification": { "value": "yes", "note": "On-device fingerprint match, with PIN fallback." },
+        "largeBlob": { "value": "yes" },
+        "prf": { "value": "yes", "note": "Backed by hmac-secret." },
+        "credProtect": { "value": "yes" },
+        "conditionalMediation": { "value": "no" },
+        "hybridTransport": { "value": "no" },
+        "enterpriseAttestation": { "value": "yes" }
+      }
+    },
+    {
+      "id": "google-titan",
+      "name": "Google Titan Security Key",
+      "vendor": "Google",
+      "type": "roaming",
+      "platforms": ["USB-C", "NFC"],
+      "firstAvailable": "2018; FIDO2 revision 2021",
+      "notes": "Google's hardware security key. Current USB-C/NFC models support FIDO2 with discoverable credentials. Advanced WebAuthn extensions are less broadly documented than on YubiKeys.",
+      "features": {
+        "crossDeviceSync": { "value": "no", "note": "Hardware-bound credentials; no sync." },
+        "discoverableCredentials": { "value": "yes", "note": "Supported on current FIDO2 models." },
+        "userVerification": { "value": "yes", "note": "Via FIDO2 PIN." },
+        "largeBlob": { "value": "no" },
+        "prf": { "value": "unknown", "note": "Not clearly documented for current models." },
+        "credProtect": { "value": "partial" },
+        "conditionalMediation": { "value": "no" },
+        "hybridTransport": { "value": "no" },
+        "enterpriseAttestation": { "value": "yes" }
+      }
+    },
+    {
+      "id": "feitian-epass",
+      "name": "Feitian ePass FIDO2",
+      "vendor": "Feitian",
+      "type": "roaming",
+      "platforms": ["USB-A", "USB-C", "NFC", "BLE"],
+      "firstAvailable": "2019 (FIDO2)",
+      "notes": "Widely deployed FIDO2 hardware key line with several form factors, including BLE and biometric variants. Feature coverage varies by model and firmware.",
+      "features": {
+        "crossDeviceSync": { "value": "no", "note": "Hardware-bound credentials; no sync." },
+        "discoverableCredentials": { "value": "yes" },
+        "userVerification": { "value": "yes", "note": "PIN, or fingerprint on Bio models." },
+        "largeBlob": { "value": "partial", "note": "Supported on some newer models/firmware." },
+        "prf": { "value": "yes", "note": "hmac-secret supported on FIDO2 models." },
+        "credProtect": { "value": "yes" },
+        "conditionalMediation": { "value": "no" },
+        "hybridTransport": { "value": "no" },
+        "enterpriseAttestation": { "value": "yes" }
+      }
+    },
+    {
+      "id": "solokeys-solo2",
+      "name": "SoloKeys Solo 2",
+      "vendor": "SoloKeys",
+      "type": "roaming",
+      "platforms": ["USB-A", "USB-C", "NFC"],
+      "firstAvailable": "2021 (Solo 2)",
+      "notes": "Open-source FIDO2 hardware key. Supports discoverable credentials and hmac-secret; some advanced extensions depend on firmware and are community-maintained.",
+      "features": {
+        "crossDeviceSync": { "value": "no", "note": "Hardware-bound credentials; no sync." },
+        "discoverableCredentials": { "value": "yes" },
+        "userVerification": { "value": "yes", "note": "Via FIDO2 PIN." },
+        "largeBlob": { "value": "unknown", "note": "Depends on firmware; not consistently documented." },
+        "prf": { "value": "yes", "note": "hmac-secret supported." },
+        "credProtect": { "value": "yes" },
+        "conditionalMediation": { "value": "no" },
+        "hybridTransport": { "value": "no" },
+        "enterpriseAttestation": { "value": "no", "note": "No formal enterprise attestation program." }
+      }
+    }
+  ]
+}
